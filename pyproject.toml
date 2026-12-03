@@ -1,0 +1,18 @@
+[project]
+name = "the-skool-tadios-tadesse"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "duckdb>=2.0.1",
+    "ipykernel>=7.4.0",
+    "pandas>=3.1.2",
+]
+
+[project.scripts]
+the-skool-tadios-tadesse = "the_skool_tadios_tadesse:main"
+
+[build-system]
+requires = ["uv_build>=0.12.6,<0.13.0"]
+build-backend = "uv_build"
