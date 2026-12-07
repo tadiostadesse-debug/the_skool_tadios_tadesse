@@ -64,3 +64,16 @@ HAVING
 
 
 --- f) Antal BEVILJADE ansökningar per utbildningsanordnare administrativ enhet & utbildningsnamn, inom Data/IT
+
+SELECT 
+  "Utbildningsanordnare administrativ enhet",
+  "Utbildningsnamn",
+  SUM("Beviljade platser totalt") AS "Summan av beviljade platser",
+FROM 
+  edu_app
+WHERE
+  "Utbildningsområde" = 'Data/IT'
+GROUP BY 
+  "Utbildningsanordnare administrativ enhet",
+  Utbildningsnamn;
+ 
