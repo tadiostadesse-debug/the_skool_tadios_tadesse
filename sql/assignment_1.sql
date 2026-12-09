@@ -99,10 +99,44 @@ FROM
   edu_app
 WHERE NOT
   "Län" = 'Flera kommuner'
-  AND Beslut = 'Beviljad'
+  AND 
+  Beslut = 'Beviljad'
 GROUP BY 
   "Län"
 ORDER BY 
   "Summan av beviljade ansökningar" DESC,
   LIMIT (5);
  
+
+--h) Andel distans och andel bundna utbildningar inom respektive utbildingsområde
+SELECT 
+  *
+  EXCLUDE (Bunden, Distans)
+FROM (
+
+  SELECT
+    "Utbildningsområde",
+    COUNT(*) FILTER (Studieform = 'Bunden') AS Bunden,
+    COUNT(*) FILTER (Studieform = 'Distans') AS Distans,
+    ROUND(Bunden/(Bunden+Distans)*100) AS "Andel procent Bundna utbildningar",
+    (100-("Andel procent Bundna utbildningar")) AS "Andel procent Distans utbildningar",
+  FROM
+    edu_app
+  GROUP BY
+    "Utbildningsområde"
+)
+ORDER BY 
+  "Utbildningsområde";
+
+
+--i) Antal utbildningar som innehåller ordet AI
+SELECT 
+  Utbildningsnamn,
+  COUNT(*) AS "Antal utbildningar"
+FROM 
+  edu_app
+WHERE
+  'AI' IN Utbildningsnamn
+GROUP BY
+  Utbildningsnamn
+  ;
