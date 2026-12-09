@@ -1,79 +1,108 @@
 --- a) Antal ansökningar per utbildningsområde, sorterat på flest ansökningar.
-
 SELECT 
   "Utbildningsområde",
-  SUM("Sökta platser totalt") AS "Totalt sökta platser" 
+  COUNT(*) AS "Utbildningar" 
 FROM 
   edu_app
 GROUP BY
   "Utbildningsområde"
 ORDER BY
-  "Totalt sökta platser" DESC;
+  "Utbildningar" DESC;
 
 
 --- b) Antal BEVILJADE ansökningar per utbildningsområde.
-
 SELECT 
   "Utbildningsområde",
-  SUM("Beviljade platser totalt") AS "Totalt antalet beviljade platser"
+  COUNT(*) AS "Antal beviljade utbildningar" 
 FROM 
   edu_app
+WHERE
+  "Beslut" = 'Beviljad'
 GROUP BY
   "Utbildningsområde"
 ORDER BY
-  "Totalt antalet beviljade platser" DESC;
+  "Antal beviljade utbildningar" DESC;
+
 
 
 --- c) Antal AVSLAGNA ansökningar per utbildningsområde.
-
 SELECT 
   "Utbildningsområde",
-  (SUM("Sökta platser totalt") - SUM("Beviljade platser totalt")) AS "Antalet avslagna ansökningar per område" 
+  COUNT(*) AS "Antal avslaga Utbildningar" 
 FROM 
   edu_app
+WHERE
+  "Beslut" = 'Avslag'
 GROUP BY
   "Utbildningsområde"
 ORDER BY
-  "Antalet avslagna ansökningar per område" DESC;
+  "Antal avslaga Utbildningar" DESC;
 
 
 --- d) Antal BEVILJADE ansökningar per utbildningsnamn inom Data/IT
-
 SELECT 
-  "Utbildningsområde",
-  SUM("Beviljade platser totalt") AS "Antal beviljade platser"
+  Utbildningsnamn,
+  COUNT(*) AS "Antal beviljad utbildningar" 
 FROM 
   edu_app
+WHERE
+  "Beslut" = 'Beviljad'
+AND 
+  "Utbildningsområde" = 'Data/IT'
 GROUP BY
-  "Utbildningsområde"
-HAVING
-  "Utbildningsområde" IN ('Data/IT')
+  Utbildningsnamn
+ORDER BY
+  "Antal beviljad utbildningar" DESC;
 
 
--- e) Antal AVSLAGNA ansökningar per utbildningsnamn inom Data/IT
 
+
+--- e) Antal AVSLAGNA ansökningar per utbildningsnamn inom Data/IT
 SELECT 
-  "Utbildningsområde",
-  (SUM("Sökta platser totalt") - SUM("Beviljade platser totalt")) AS "Antalet avslagna ansökningar i området"
+  Utbildningsnamn,
+  COUNT(*) AS "Antal avslagna utbildningar" 
 FROM 
   edu_app
+WHERE
+  "Beslut" = 'Avslag'
+AND 
+  "Utbildningsområde" = 'Data/IT'
 GROUP BY
-  "Utbildningsområde"
-HAVING
-  "Utbildningsområde" IN ('Data/IT')
+  Utbildningsnamn
+ORDER BY
+  "Antal avslagna utbildningar" DESC;
 
 
 --- f) Antal BEVILJADE ansökningar per utbildningsanordnare administrativ enhet & utbildningsnamn, inom Data/IT
-
 SELECT 
   "Utbildningsanordnare administrativ enhet",
   "Utbildningsnamn",
-  SUM("Beviljade platser totalt") AS "Summan av beviljade platser",
+  COUNT(*) AS "Summan av beviljade ansökningar",
 FROM 
   edu_app
 WHERE
   "Utbildningsområde" = 'Data/IT'
+  AND Beslut = 'Beviljad'
 GROUP BY 
   "Utbildningsanordnare administrativ enhet",
-  Utbildningsnamn;
+  Utbildningsnamn
+ORDER BY 
+  "Summan av beviljade ansökningar";
+
+
+ 
+ --- g) Topp 5 län efter antal beviljade ansökningar
+SELECT 
+  "Län",
+  COUNT(*) AS "Summan av beviljade ansökningar",
+FROM 
+  edu_app
+WHERE NOT
+  "Län" = 'Flera kommuner'
+  AND Beslut = 'Beviljad'
+GROUP BY 
+  "Län"
+ORDER BY 
+  "Summan av beviljade ansökningar" DESC,
+  LIMIT (5);
  
