@@ -1,34 +1,23 @@
-
---- 1. Search for which educational field has the most approved courses. 
----    This will give you more information about where the need is in the 
----    labor market in the state's view. The field must contain atlest 20 applications.
-
-WITH beslut_per_omrade AS (
-    SELECT
-        "Utbildningsområde",
-        COUNT(*) FILTER (WHERE "Beslut" = 'Beviljad') AS "Antal beviljade",
-        COUNT(*) FILTER (WHERE "Beslut" = 'Avslag') AS "Antal avslag"
-    FROM skool.main.edu_app
-    WHERE "Utbildningsområde" IS NOT NULL
-    GROUP BY "Utbildningsområde"
-),
-andelar AS (
-    SELECT
-        *,
-        "Antal beviljade" + "Antal avslag" AS antal_totalt,
-        100.0 * "Antal beviljade" /
-        ("Antal beviljade" + "Antal avslag") AS beviljandegrad
-    FROM beslut_per_omrade
-)
-SELECT
+--- 1. Rank all educational field after the the percentage of approved applications.
+WITH andel AS (
+  SELECT 
     "Utbildningsområde",
-    ROUND(beviljandegrad) AS "Beviljandegrad i procent",
-    "Antal beviljade",
-    "Antal avslag",
-    antal_totalt AS "Totalt antal sökta"
-FROM andelar
-WHERE antal_totalt >= 20
-QUALIFY ROW_NUMBER() OVER (
-    ORDER BY beviljandegrad DESC, "Utbildningsområde"
-) <= 10
-ORDER BY beviljandegrad DESC, "Utbildningsområde";
+    COUNT(*) FILTER (WHERE "Beslut" = 'Beviljad') AS antal_beviljad,
+    COUNT(*) FILTER (WHERE "Beslut" = 'Avslag' OR "Beslut" = 'Beviljad') AS totalt_antal,
+    ROUND(antal_beviljad * 100 / totalt_antal) AS andel_beviljad
+  FROM edu_app
+  GROUP BY 
+    "Utbildningsområde"
+  ORDER BY 
+    andel_beviljad DESC
+)
+SELECT  
+  "Utbildningsområde",
+  andel_beviljad AS "Andel procent beviljade",
+  DENSE_RANK() OVER(ORDER BY andel_beviljad DESC) AS Placering,
+  antal_beviljad AS "Antal beviljade",
+  totalt_antal AS "Totalt antal sökta"
+FROM andel
+WHERE totalt_antal > 0
+ORDER BY placering, "Utbildningsområde"
+;
