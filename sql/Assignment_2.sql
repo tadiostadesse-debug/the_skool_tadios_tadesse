@@ -21,3 +21,50 @@ FROM andel
 WHERE totalt_antal > 0
 ORDER BY placering, "Utbildningsområde"
 ;
+
+
+
+---2.Which education names within Teknik och tillverkning were among approved applications, 
+---  both distance and in bound form?
+
+SELECT 
+  Utbildningsnamn
+FROM edu_app
+WHERE
+  "Utbildningsområde" = 'Teknik och tillverkning' 
+  AND
+  Beslut = 'Beviljad'
+  AND
+  Studieform = 'Distans'
+
+INTERSECT 
+
+SELECT 
+  Utbildningsnamn
+FROM edu_app
+WHERE
+  "Utbildningsområde" = 'Teknik och tillverkning' 
+  AND
+    Beslut = 'Beviljad'
+  AND
+  Studieform = 'Bunden'
+
+
+--- 3.Which counties received at least one application approved in Teknik och tillverkning for 
+---   distance learning, but none for studies in a bound form?
+
+SELECT "Län"
+FROM edu_app
+WHERE "Utbildningsområde" = 'Teknik och tillverkning'
+  AND Beslut = 'Beviljad'
+  AND Studieform = 'Distans'
+  AND NOT "Län" = 'Flera kommuner'
+
+EXCEPT
+
+SELECT "Län"
+FROM edu_app
+WHERE "Utbildningsområde" = 'Teknik och tillverkning'
+  AND Beslut = 'Beviljad'
+  AND Studieform = 'Bunden'
+  AND NOT "Län" = 'Flera kommuner';
