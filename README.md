@@ -1,6 +1,3 @@
-# the_skool_tadios_tadesse
-Database management assignment.
-
 # The Skool: Analysis of MYH Application Decisions
 
 This database management project uses DuckDB and SQL to analyze applications to run higher education programs in Sweden. The goal is to help The Skool compare fields of study and study formats, and decide which ones to investigate further.
